@@ -1,0 +1,143 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model venue {
+  venue_id   String   @id @default(uuid()) @db.Uuid
+  venue_name String   @unique
+  address    String
+  city       String
+  country    String
+  created_at DateTime @default(now())
+
+  events event[]
+
+  venuePlayoutQueues venuePlayoutQueue[]
+
+  @@map("venues")
+}
+
+model event {
+  event_id   String   @id @default(uuid()) @db.Uuid
+  venue_id   String   @db.Uuid
+  event_name String   @unique
+  event_code String
+  start_time DateTime
+  end_time   DateTime
+  status     String
+  created_at DateTime @default(now())
+
+  venueDetails venue? @relation(fields: [venue_id], references: [venue_id])
+
+  submissions       submission[]
+  aggregationGroups aggregationGroup[]
+
+  @@map("events")
+}
+
+model aggregationGroup {
+  aggregationgroup_id String   @id @default(uuid()) @db.Uuid
+  event_id            String   @db.Uuid
+  group_type          String
+  created_at          DateTime @default(now())
+
+  //event_id     String
+  eventDetails event? @relation(fields: [event_id], references: [event_id])
+
+  @@map("aggregation_groups")
+}
+
+model user {
+  user_id       String   @id @default(uuid()) @db.Uuid
+  user_name     String
+  mobile_number String   @unique
+  email_address String   @unique
+  city          String
+  country       String
+  created_at    DateTime @default(now())
+
+  submissions submission[]
+
+  @@map("users")
+}
+
+model submission {
+  submission_id       String   @id @default(uuid()) @db.Uuid
+  event_id            String   @db.Uuid
+  user_id             String   @db.Uuid
+  cheer_type          String
+  media_url           String
+  media_name          String
+  media_size          Decimal
+  duration_seconds    Int
+  submission_language String
+  status              String
+  consent_given       Boolean
+  created_at          DateTime @default(now())
+
+  eventDetails event? @relation(fields: [event_id], references: [event_id])
+
+  userDetails user? @relation(fields: [user_id], references: [user_id])
+
+  moderationLogs moderationLog[]
+
+  venuePlayoutQueues venuePlayoutQueue[]
+
+  @@map("submissions")
+}
+
+model moderationLog {
+  moderationlogs_id String   @id @default(uuid()) @db.Uuid
+  submission_id     String   @db.Uuid
+  moderation_type   String
+  decision          String
+  reason            String
+  score             Decimal
+  moderated_at      DateTime @default(now())
+
+  submissionDetails submission? @relation(fields: [submission_id], references: [submission_id])
+
+  @@map("moderation_logs")
+}
+
+model systemUser {
+  systemuser_id String   @id @default(uuid()) @db.Uuid
+  user_name     String
+  mobile_number String   @unique
+  email_address String   @unique
+  user_password String
+  user_role     String
+  created_at    DateTime @default(now())
+
+  @@map("System_users")
+}
+
+model aggregationItem {
+  aggregationitem_id String @id @default(uuid()) @db.Uuid
+  aggregation_id     String @db.Uuid
+  submission_id      String @db.Uuid
+  sequence_order     Int
+
+  @@map("aggregation_items")
+}
+
+model venuePlayoutQueue {
+  venueplayoutqueue_id String   @id @default(uuid()) @db.Uuid
+  venue_id             String   @db.Uuid
+  submission_id        String   @db.Uuid
+  play_order           Int
+  play_status          String
+  scheduled_time       DateTime
+  played_at            DateTime
+  created_at           DateTime @default(now())
+
+  venueDetails      venue?      @relation(fields: [venue_id], references: [venue_id])
+  submissionDetails submission? @relation(fields: [submission_id], references: [submission_id])
+
+  @@map("venue_playout_queue")
+}

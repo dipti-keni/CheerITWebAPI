@@ -20,11 +20,18 @@ import * as controller from "../controllers/submission.controller.js";
 
 const router = express.Router();
 
+// router.post(
+//   "/submit",
+//   upload.single("file"),
+//   multerErrorHandler,
+//   controller.submitMedia
+// );
+
 router.post(
   "/validatefile",
   upload.single("file"),
   multerErrorHandler,
-  controller.validateSubmission
+  controller.submitMedia
 );
 router.post(
   "/",

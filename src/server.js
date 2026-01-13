@@ -14,6 +14,10 @@ async function startServer() {
     await prisma.$connect();
     console.log("Prisma connected successfully");
 
+    if (!process.env.AI_API_BASE_URL) {
+      throw new Error("AI_API_BASE_URL missing in .env");
+    }
+
     // Use PORT from .env or default 3000
     const PORT = process.env.PORT || 3000;
 

@@ -28,8 +28,11 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = [...ALLOWED_VIDEO_TYPES, ...ALLOWED_AUDIO_TYPES];
-  const ext = path.extname(file.originalname).toLowerCase();
+  const allowedTypes = [
+    ...(process.env.ALLOWED_VIDEO_TYPES || "").split(","),
+    ...(process.env.ALLOWED_AUDIO_TYPES || "").split(","),
+  ];
+  const ext = file.mimetype.toLowerCase();
 
   if (!allowedTypes.includes(ext)) {
     // return cb(new Error("Only audio and video files are allowed"));

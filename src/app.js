@@ -1,38 +1,11 @@
-// const express = require("express");
-// const cors = require("cors");
-
-// const createCrudRoutes = require("./routes/crud.routes");
-
-// const submissionValidation = require("./validations/submission.validation");
-
-// const app = express();
-
-// app.use(cors());
-// app.use(express.json());
-// app.use("/uploads", express.static("uploads"));
-
-// const uploadRoutes = require("./routes/upload.routes");
-// const eventRoutes = require("./routes/event.routes");
-// const submissionUploadRoutes = require("./routes/submissionUpload.routes");
-
-// app.use("/api", uploadRoutes);
-// app.use("/api/events", eventRoutes);
-// app.use("/api/submissions", submissionUploadRoutes);
-// app.use(
-//   "/api/submissions",
-//   createCrudRoutes("submission", "submission_id", submissionValidation)
-// );
-
-// module.exports = app;
 import express from "express";
 // import { PrismaClient } from "@prisma/client";
 import userRoutes from "./routes/user.routes.js";
 import venueRoutes from "./routes/venue.routes.js";
 import eventRoutes from "./routes/event.routes.js";
 import submissionRoutes from "./routes/submission.routes.js";
-// import dotenv from "dotenv";
-
-// dotenv.config(); // Load .env
+import requestTimer from "./middlewares/requestTimer.js";
+import { requestLogger } from "./middlewares/requestLogger.js";
 
 const app = express();
 
@@ -45,6 +18,13 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use(requestTimer);
+
+app.use(requestLogger); // MUST be here
+
+app.get("/test-log", (req, res) => {
+  res.send("OK");
+});
 app.use("/api/users", userRoutes);
 app.use("/api/venues", venueRoutes);
 app.use("/api/events", eventRoutes);
